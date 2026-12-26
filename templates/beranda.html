@@ -1,0 +1,47 @@
+{% extends "dasar.html" %}
+{% block isi %}
+<section class="pembuka">
+  <div>
+    <h1>Pilih benih jagung lewat foto</h1>
+    <p>Foto bijinya, lalu lihat mana yang masih utuh dan mana yang pecah, retak kulit, atau berubah warna.</p>
+    <a class="ajak" href="#kerja">Mulai periksa benih</a>
+  </div>
+  <dl class="nyata">
+    <div><dt>Biji yang sudah diperiksa</dt><dd data-angka="{{ catat.total }}">{{ catat.total }}</dd></div>
+    <div><dt>Di antaranya layak tanam</dt><dd data-angka="{{ catat.layak }}">{{ catat.layak }}</dd></div>
+    <div class="lebar"><dt>Ketepatan model saat diuji</dt><dd>{{ catat.akurasi|persen }}</dd>
+      {% if catat.uji %}<small>Diuji dengan {{ catat.uji }} foto yang tidak dipakai untuk melatihnya.</small>{% endif %}</div>
+  </dl>
+</section>
+{% if not model_aktif %}
+<div class="pesan">Model belum terpasang, jadi benih belum bisa diperiksa.
+  <a href="{{ url_for('halaman_model') }}">Pasang model sekarang</a>. {% if galat %}<br>Keterangan: {{ galat }}{% endif %}</div>
+{% endif %}
+<div class="kerja" id="kerja">
+<form class="kartu" method="post" data-pindai action="{{ url_for('sortir') }}" enctype="multipart/form-data">
+  <label>Nama kelompok benih <input name="lot" required maxlength="80" placeholder="Misalnya: panen Januari, karung 1"></label>
+  <label>Bagaimana Anda memfotonya?
+    <select name="mode">
+      <option value="nampan">Banyak biji dalam satu foto</option>
+      <option value="satu">Satu biji per foto, dari dekat</option>
+    </select></label>
+  <label class="jatuh"><span class="pilih">Pilih foto</span><small>atau seret ke sini. Boleh lebih dari satu (JPG atau PNG).</small>
+    <input class="sembunyi" type="file" name="foto" id="foto" accept="image/jpeg,image/png" multiple required></label>
+  <div class="pratinjau" aria-live="polite"></div>
+  <div>
+    <button type="button" id="buka">Buka kamera</button>
+    <button type="button" id="jepret" hidden>Ambil foto</button>
+    <video id="video" autoplay playsinline hidden></video>
+  </div>
+  <button class="utama" {{ 'disabled' if not model_aktif }}>Periksa benih</button>
+</form>
+<div class="kartu tips"><h3>Supaya hasilnya lebih tepat</h3><ul>
+  <li>Taruh biji di kertas putih polos atau kain gelap.</li>
+  <li>Cari cahaya yang rata, hindari bayangan tajam.</li>
+  <li>Pegang kamera lurus dari atas.</li>
+  <li>Beri jarak antarbiji, jangan sampai kena tepi foto.</li>
+  <li>Kamera hanya melihat satu sisi. Kalau ragu, balik bijinya lalu foto lagi.</li>
+</ul></div>
+</div>
+<script src="{{ url_for('static', filename='kamera.js') }}"></script>
+{% endblock %}

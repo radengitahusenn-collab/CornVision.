@@ -1,0 +1,46 @@
+{% extends "dasar.html" %}
+{% from "makro.html" import tabel_metrik %}
+{% block isi %}
+<h1>Seberapa tepat hasilnya?</h1>
+{% if not model_aktif %}<p class="pesan">Pasang model dulu di menu Pengaturan.</p>{% else %}
+
+<h2>Hasil uji saat model dilatih</h2>
+{% if galat %}<p class="pesan">{{ galat }}</p>{% endif %}
+{% if latih %}
+{% if latih.final %}<div class="kartu"><h3>Model yang dipakai sekarang ({{ latih.terpilih }})</h3>{{ tabel_metrik(latih.final, nama) }}</div>{% endif %}
+<p>Model belajar dari {{ latih.n_latih }} foto, dipilih memakai {{ latih.n_validasi }} foto, lalu diuji pada {{ latih.n_uji }} foto lain.</p>
+<h3>Perbandingan dua model yang dicoba</h3>
+{% for n, v in latih.model.items() %}<div class="kartu"><h3>{{ n }}</h3>{{ tabel_metrik(v.hasil, nama) }}</div>{% endfor %}
+{% if kurva %}<img class="penuh" src="{{ url_for('kurva') }}" alt="Kurva pelatihan">{% endif %}
+{% else %}<p>Catatan hasil pelatihan belum ada.</p>{% endif %}
+
+<h2>Uji dengan benih Anda sendiri</h2>
+<form class="kartu" method="post" data-pindai action="{{ url_for('uji') }}" enctype="multipart/form-data">
+  <b>Kirim foto yang kondisinya sudah Anda ketahui</b>
+  <small>Satu biji per foto, dan satu jenis kondisi untuk sekali kirim.</small>
+  <label>Kondisi asli semua foto ini
+    <select name="label">{% for k in model_aktif.kelas %}<option value="{{ k }}">{{ nama(k) }}</option>{% endfor %}</select></label>
+  <label class="jatuh"><span class="pilih">Pilih foto</span><small>atau seret ke sini</small><input class="sembunyi" type="file" name="foto" accept="image/jpeg,image/png" multiple required></label>
+  <div class="pratinjau"></div>
+  <button class="utama">Uji sekarang</button>
+</form>
+<p>Tampilkan hasil dari:
+  <a href="?sumber=uji" class="{{ 'aktif' if sumber == 'uji' }}">Foto uji</a> |
+  <a href="?sumber=sortir" class="{{ 'aktif' if sumber == 'sortir' }}">Pemeriksaan yang sudah Anda jawab</a></p>
+{% if lapangan %}
+  <p>{{ lapangan.n }} dari {{ total }} biji sudah diketahui kondisi aslinya{% if diabaikan %}, {{ diabaikan }} tidak dihitung karena bukan biji{% endif %}. Model {{ model_aktif.id }}.</p>
+  {% if sumber == 'sortir' and lapangan.n + diabaikan < total %}<p class="pesan">Belum semua biji Anda jawab. Kalau yang dijawab hanya yang salah atau hanya yang benar, angkanya jadi menyesatkan.</p>{% endif %}
+  {% if lapangan.n < 30 * lapangan.kelas|length %}<p class="pesan">Contohnya masih sedikit. Usahakan minimal 30 biji untuk tiap kondisi.</p>{% endif %}
+  {{ tabel_metrik(lapangan, nama) }}
+  <h3>Apakah sarannya sudah pas?</h3>
+  <div class="gulir"><table>
+    <tr><th>Kondisi asli</th><th>Disarankan tanam</th><th>Disarankan sisihkan</th><th>Disuruh cek sendiri</th></tr>
+    <tr><th>Benih bagus</th><td class="diag">{{ biner.layak.layak }}</td><td>{{ biner.layak.tidak }}</td><td>{{ biner.layak.periksa }}</td></tr>
+    <tr><th>Benih rusak</th><td>{{ biner.tidak.layak }}</td><td class="diag">{{ biner.tidak.tidak }}</td><td>{{ biner.tidak.periksa }}</td></tr>
+  </table></div>
+  {% set cacat = biner.tidak.layak + biner.tidak.tidak + biner.tidak.periksa %}
+  {% if cacat %}<p><b>Benih rusak yang lolos: {{ (biner.tidak.layak / cacat)|persen }}</b> ({{ biner.tidak.layak }}/{{ cacat }}). Inilah kesalahan yang paling merugikan.</p>{% endif %}
+{% else %}<p>Belum ada hasil. Kirim foto uji, atau jawab kondisi biji di halaman hasil.</p>{% endif %}
+<p class="tombol"><button onclick="window.print()">Cetak atau simpan PDF</button></p>
+{% endif %}
+{% endblock %}

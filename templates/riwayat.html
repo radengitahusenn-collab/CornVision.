@@ -1,0 +1,14 @@
+{% extends "dasar.html" %}
+{% block isi %}
+<h1>Riwayat</h1>
+{% if not baris %}<p>Belum ada pemeriksaan. <a href="{{ url_for('beranda') }}">Periksa benih pertama Anda</a>.</p>{% else %}
+<p><a href="{{ url_for('ekspor') }}">Unduh semua hasil (file CSV, bisa dibuka di Excel)</a></p>
+<div class="gulir"><table>
+<tr><th>Waktu</th><th>Kelompok benih</th><th>Jenis</th><th>Jumlah biji</th><th>Layak</th><th>Sisihkan</th><th>Cek sendiri</th><th>Sudah dijawab</th><th></th></tr>
+{% for r in baris %}<tr>
+  <td>{{ r.waktu }}</td><td><a href="{{ url_for('hasil', sid=r.id) }}">{{ r.lot }}</a></td><td>{{ 'Uji ketepatan' if r.jenis == 'uji' else 'Pemeriksaan' }}</td>
+  <td>{{ r.total }}</td><td>{{ r.layak or 0 }}</td><td>{{ r.tidak or 0 }}</td><td>{{ r.periksa or 0 }}</td><td>{{ r.verif }}</td>
+  <td><form method="post" action="{{ url_for('hapus', sid=r.id) }}" onsubmit="return confirm('Hapus pemeriksaan ini beserta fotonya?')"><button>Hapus</button></form></td>
+</tr>{% endfor %}
+</table></div>{% endif %}
+{% endblock %}

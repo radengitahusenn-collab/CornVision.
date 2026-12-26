@@ -1,0 +1,57 @@
+{% extends "dasar.html" %}
+{% block isi %}
+<h1>Hasil pemeriksaan: {{ s.lot }}</h1>
+<p>Diperiksa {{ s.waktu }}. Biji dengan keyakinan di bawah {{ s.ambang|persen }} sebaiknya Anda cek sendiri.</p>
+{% set pa = hitung.layak / total * 100 if total else 0 %}{% set pb = pa + (hitung.tidak / total * 100 if total else 0) %}
+<div class="ringkasan">
+<div class="donat" role="img" aria-label="{{ hitung.layak }} dari {{ total }} biji layak tanam" style="--a:{{ pa }}%;--b:{{ pb }}%"><span>{{ pa|round|int }}%<small>layak tanam</small></span></div>
+<div class="angka">
+  <div><strong data-angka="{{ total }}">{{ total }}</strong>Biji diperiksa</div>
+  {% for k, t in KEPUTUSAN.items() %}<div class="{{ k }}"><strong data-angka="{{ hitung[k] }}">{{ hitung[k] }}</strong>{{ t }} ({{ (hitung[k] / total if total else 0)|persen }})</div>{% endfor %}
+</div>
+</div>
+<p>{% for k, n in per_kelas.items() %}<span class="label">{{ nama(k) }}: {{ n }}</span> {% endfor %}</p>
+<p class="tombol"><button onclick="window.print()">Cetak atau simpan PDF</button></p>
+{% for f in foto if f.berkas %}
+  <div class="kartu"><b>{{ f.nama }}</b>
+  {% if f.catatan %}<div class="pesan">{{ f.catatan }}</div>{% endif %}
+  {% if s.mode == 'nampan' %}<img class="penuh" src="{{ url_for('gambar', nm=f.berkas) }}" alt="Foto Anda dengan nomor di tiap biji">
+  <small>Kotak hijau layak tanam, merah disisihkan, jingga perlu dicek sendiri, ungu menempel dan belum diperiksa.</small>{% endif %}
+  </div>
+{% endfor %}
+<h2>Daftar hasil</h2>
+<div class="gulir"><table>
+<tr><th>Nomor</th><th>Kondisi</th><th>Keyakinan</th><th>Saran</th></tr>
+{% for b in biji %}<tr><td>{{ b.nomor }}</td><td>{{ nama(b.prediksi) }}</td><td>{{ b.keyakinan|persen }}</td><td>{{ KEPUTUSAN[b.keputusan] }}</td></tr>
+{% endfor %}</table></div>
+<h3>Jumlah tiap kondisi</h3>
+<div class="gulir"><table>
+<tr><th>Kondisi</th><th>Jumlah</th></tr>
+{% for k in kelas %}<tr><td>{{ nama(k) }}</td><td>{{ per_kelas.get(k, 0) }}</td></tr>
+{% endfor %}</table></div>
+<p><small>Keyakinan menunjukkan seberapa yakin model menilai tampilan biji, bukan peluang benih itu tumbuh.</small></p>
+<h2>Lihat satu per satu</h2>
+<p>Mau tahu seberapa tepat hasilnya? Pilih <b>kondisi sebenarnya</b> menurut Anda untuk setiap biji, termasuk yang tebakannya sudah benar.</p>
+<div class="saring">
+  <button type="button" data-saring="" aria-pressed="true">Semua</button>
+  {% for k, t in KEPUTUSAN.items() %}<button type="button" data-saring="{{ k }}" aria-pressed="false">{{ t }}</button>{% endfor %}
+</div>
+<form method="post" action="{{ url_for('verifikasi', sid=s.id) }}">
+<div class="grid">
+{% for b in biji %}
+  <div class="biji {{ b.keputusan }}" style="--i:{{ [loop.index0, 20]|min }}">
+    <img src="{{ url_for('gambar', nm=b.berkas) }}" alt="Biji {{ b.nomor }}">
+    <b>#{{ b.nomor }} {{ KEPUTUSAN[b.keputusan] }}</b>
+    <span>{{ nama(b.prediksi) }}, {{ b.keyakinan|persen }}</span>
+    <div class="meter" aria-hidden="true"><b style="--p:{{ b.keyakinan * 100 }}%"></b></div>
+    <select name="asli_{{ b.id }}" aria-label="Kondisi sebenarnya biji {{ b.nomor }}">
+      <option value="">Kondisi sebenarnya?</option>
+      {% for k in kelas %}<option value="{{ k }}" {{ 'selected' if b.asli == k }}>{{ nama(k) }}</option>{% endfor %}
+      <option value="abaikan" {{ 'selected' if b.asli == 'abaikan' }}>Ini bukan biji utuh di foto</option>
+    </select>
+  </div>
+{% endfor %}
+</div>
+<p class="tombol"><button class="utama">Simpan jawaban saya</button></p>
+</form>
+{% endblock %}

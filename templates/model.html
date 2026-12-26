@@ -1,0 +1,23 @@
+{% extends "dasar.html" %}
+{% block isi %}
+<h1>Pengaturan</h1>
+{% if model_aktif %}<p class="kartu"><b>Model sudah terpasang dan siap dipakai.</b>
+<span>Kondisi yang bisa dikenali: {% for k in model_aktif.kelas %}{{ nama(k) }}{{ ', ' if not loop.last }}{% endfor %}.</span></p>
+<form class="kartu" method="post">
+  <input type="hidden" name="aksi" value="atur">
+  <b>Kapan sebuah biji perlu Anda cek sendiri?</b>
+  <label>Kalau keyakinan model di bawah (%)
+    <input type="number" name="ambang" min="0" max="100" step="1" value="{{ (atur.ambang * 100)|round|int }}"></label>
+  <div>Kondisi yang dianggap layak tanam:
+  {% for k in model_aktif.kelas %}<label class="cek"><input type="checkbox" name="layak" value="{{ k }}" {{ 'checked' if k in atur.layak }}> {{ nama(k) }}</label>{% endfor %}</div>
+  <button class="utama">Simpan pengaturan</button>
+</form>
+{% else %}<p class="pesan">Model belum terpasang. {{ galat or '' }}</p>{% endif %}
+<form class="kartu" method="post" enctype="multipart/form-data">
+  <b>Ganti model</b>
+  <small>Pakai file hasil_model.zip yang dibuat notebook di Google Colab.</small>
+  <label class="jatuh"><span class="pilih">Pilih file zip</span><small>atau seret ke sini</small><input class="sembunyi" type="file" name="zip" accept=".zip" required></label>
+  <div class="pratinjau"></div>
+  <button class="utama">Pasang model</button>
+</form>
+{% endblock %}

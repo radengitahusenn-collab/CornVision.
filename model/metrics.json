@@ -1,0 +1,222 @@
+{
+  "model_id": "b89a51f2bd",
+  "kelas": [
+    "broken",
+    "discolored",
+    "pure",
+    "silkcut"
+  ],
+  "terpilih": "MobileNetV2",
+  "n_latih": 10024,
+  "n_validasi": 2145,
+  "n_uji": 2147,
+  "status_grup": "Tidak ada informasi grup yang berlaku (ID unik per gambar atau tidak tersedia). Foto atas/bawah dari benih yang sama TIDAK dapat dipasangkan.",
+  "mode_cepat": false,
+  "model": {
+    "CNN sederhana": {
+      "f1_validasi": 0.5546749168091698,
+      "matriks_uji": [
+        [
+          264,
+          126,
+          192,
+          107
+        ],
+        [
+          43,
+          250,
+          29,
+          51
+        ],
+        [
+          85,
+          55,
+          614,
+          105
+        ],
+        [
+          6,
+          17,
+          32,
+          171
+        ]
+      ],
+      "laporan_uji": {
+        "broken": {
+          "precision": 0.6633165829145728,
+          "recall": 0.38316400580551524,
+          "f1-score": 0.48574057037718493,
+          "support": 689.0
+        },
+        "discolored": {
+          "precision": 0.5580357142857143,
+          "recall": 0.6702412868632708,
+          "f1-score": 0.6090133982947625,
+          "support": 373.0
+        },
+        "pure": {
+          "precision": 0.7081891580161477,
+          "recall": 0.7147846332945286,
+          "f1-score": 0.7114716106604867,
+          "support": 859.0
+        },
+        "silkcut": {
+          "precision": 0.39400921658986177,
+          "recall": 0.7566371681415929,
+          "f1-score": 0.5181818181818182,
+          "support": 226.0
+        },
+        "accuracy": 0.6050302748020494,
+        "macro avg": {
+          "precision": 0.5808876679515741,
+          "recall": 0.6312067735262268,
+          "f1-score": 0.581101849378563,
+          "support": 2147.0
+        },
+        "weighted avg": {
+          "precision": 0.6346311209789901,
+          "recall": 0.6050302748020494,
+          "f1-score": 0.6008851676852704,
+          "support": 2147.0
+        }
+      }
+    },
+    "MobileNetV2": {
+      "f1_validasi": 0.7204538840286391,
+      "matriks_uji": [
+        [
+          469,
+          53,
+          118,
+          49
+        ],
+        [
+          61,
+          230,
+          53,
+          29
+        ],
+        [
+          82,
+          35,
+          725,
+          17
+        ],
+        [
+          17,
+          6,
+          15,
+          188
+        ]
+      ],
+      "laporan_uji": {
+        "broken": {
+          "precision": 0.7456279809220986,
+          "recall": 0.6806966618287373,
+          "f1-score": 0.7116843702579666,
+          "support": 689.0
+        },
+        "discolored": {
+          "precision": 0.7098765432098766,
+          "recall": 0.6166219839142091,
+          "f1-score": 0.6599713055954088,
+          "support": 373.0
+        },
+        "pure": {
+          "precision": 0.7958287596048299,
+          "recall": 0.8440046565774156,
+          "f1-score": 0.8192090395480226,
+          "support": 859.0
+        },
+        "silkcut": {
+          "precision": 0.6643109540636042,
+          "recall": 0.831858407079646,
+          "f1-score": 0.7387033398821218,
+          "support": 226.0
+        },
+        "accuracy": 0.7508150908244061,
+        "macro avg": {
+          "precision": 0.7289110594501023,
+          "recall": 0.743295427350002,
+          "f1-score": 0.7323920138208799,
+          "support": 2147.0
+        },
+        "weighted avg": {
+          "precision": 0.7509421563071882,
+          "recall": 0.7508150908244061,
+          "f1-score": 0.7485642048812005,
+          "support": 2147.0
+        }
+      }
+    }
+  },
+  "pipeline_final": {
+    "tta": true,
+    "matriks_uji": [
+      [
+        479,
+        55,
+        106,
+        49
+      ],
+      [
+        53,
+        243,
+        47,
+        30
+      ],
+      [
+        74,
+        35,
+        734,
+        16
+      ],
+      [
+        19,
+        8,
+        8,
+        191
+      ]
+    ],
+    "laporan_uji": {
+      "broken": {
+        "precision": 0.7664,
+        "recall": 0.6952104499274311,
+        "f1-score": 0.7290715372907154,
+        "support": 689.0
+      },
+      "discolored": {
+        "precision": 0.7126099706744868,
+        "recall": 0.6514745308310992,
+        "f1-score": 0.680672268907563,
+        "support": 373.0
+      },
+      "pure": {
+        "precision": 0.8201117318435754,
+        "recall": 0.8544819557625145,
+        "f1-score": 0.8369441277080958,
+        "support": 859.0
+      },
+      "silkcut": {
+        "precision": 0.6678321678321678,
+        "recall": 0.8451327433628318,
+        "f1-score": 0.74609375,
+        "support": 226.0
+      },
+      "accuracy": 0.7671169073125291,
+      "macro avg": {
+        "precision": 0.7417384675875576,
+        "recall": 0.761574919970969,
+        "f1-score": 0.7481954209765935,
+        "support": 2147.0
+      },
+      "weighted avg": {
+        "precision": 0.7681691507430297,
+        "recall": 0.7671169073125291,
+        "f1-score": 0.7656139910093518,
+        "support": 2147.0
+      }
+    }
+  },
+  "mcnemar_p": 9.55592574546666e-39
+}

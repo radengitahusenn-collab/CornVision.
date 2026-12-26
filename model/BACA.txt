@@ -1,0 +1,1 @@
+Letakkan model.onnx, labels.json, metrics.json, model_config.json di sini, atau unggah zip lewat menu Model.

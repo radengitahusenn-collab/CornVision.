@@ -1,0 +1,18 @@
+{% macro tabel_metrik(m, nama) %}
+<div class="angka">
+  <div><strong>{{ m.akurasi|persen }}</strong>Tebakan benar ({{ m.benar }} dari {{ m.n }})</div>
+  <div><strong>{{ m.f1_makro|persen }}</strong>Nilai rata-rata antar kondisi (F1)</div>
+  <div><strong>{{ m.selang[0]|persen }} – {{ m.selang[1]|persen }}</strong>Perkiraan rentang ketepatan (95%)</div>
+</div>
+{% if m.kelas_kosong %}<p class="pesan">{{ m.kelas_kosong }} kondisi belum ada contohnya, jadi angka di atas belum lengkap.</p>{% endif %}
+<div class="gulir"><table>
+  <tr><th>Kondisi</th><th>Tebakannya benar (presisi)</th><th>Berhasil ditemukan (recall)</th><th>F1</th><th>Jumlah contoh</th></tr>
+  {% for r in m.rinci %}<tr><td>{{ nama(r.kelas) }}</td><td>{{ r.presisi|persen }}</td><td>{{ r.recall|persen }}</td><td>{{ r.f1|persen }}</td><td>{{ r.jumlah }}</td></tr>{% endfor %}
+</table></div>
+<h4>Sering tertukar dengan apa? (baris: kondisi asli, kolom: tebakan model)</h4>
+<div class="gulir"><table>
+  <tr><th></th>{% for k in m.kelas %}<th>{{ nama(k) }}</th>{% endfor %}</tr>
+  {% for baris in m.matriks %}<tr><th>{{ nama(m.kelas[loop.index0]) }}</th>
+    {% set i = loop.index0 %}{% for v in baris %}<td class="{{ 'diag' if i == loop.index0 }}">{{ v }}</td>{% endfor %}</tr>{% endfor %}
+</table></div>
+{% endmacro %}

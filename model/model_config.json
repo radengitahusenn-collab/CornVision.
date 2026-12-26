@@ -1,0 +1,42 @@
+{
+  "model_id": "b89a51f2bd",
+  "arsitektur": "MobileNetV2",
+  "ukuran_input": [
+    224,
+    224,
+    3
+  ],
+  "tata_letak": "NCHW",
+  "warna": "RGB",
+  "skala": "1/255",
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "resize": "pad-persegi (replicate) lalu cv2.INTER_AREA",
+  "keluaran": "probabilitas",
+  "tta": true,
+  "ambang_keyakinan": 0.8,
+  "kelas": [
+    "broken",
+    "discolored",
+    "pure",
+    "silkcut"
+  ],
+  "seed": 42,
+  "versi": {
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "torchvision": "0.29.1+cu130",
+    "sklearn": "1.6.1",
+    "opencv": "4.14.0",
+    "onnx": "1.24.0",
+    "onnxruntime": "1.32.0"
+  }
+}

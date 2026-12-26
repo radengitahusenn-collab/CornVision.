@@ -1,0 +1,44 @@
+{% extends "dasar.html" %}
+{% block isi %}
+<h1>Uji tumbuh</h1>
+<p>Apakah memilah benih benar-benar membuat lebih banyak yang tumbuh? Semai benih dari karung yang sama dengan cara yang sama, hitung, lalu catat di sini.</p>
+<form class="kartu" method="post">
+  <label>Tanggal hitung <input type="date" name="tanggal" value="{{ hari_ini }}" required></label>
+  <label>Nama kelompok benih <input name="lot" required></label>
+  <label>Benih yang disemai <select name="kelompok">{% for k, t in KELOMPOK.items() %}<option value="{{ k }}">{{ t }}</option>{% endfor %}</select></label>
+  <label>Berapa biji yang disemai <input type="number" name="ditanam" min="1" required></label>
+  <label>Berapa yang tumbuh dengan baik <input type="number" name="tumbuh" min="0" required></label>
+  <label>Dihitung pada hari ke- <input type="number" name="hari" min="1" required></label>
+  <label>Media semai (boleh dikosongkan) <input name="media"></label>
+  <button class="utama">Simpan catatan</button>
+</form>
+{% if baris %}
+<h2>Ringkasan</h2>
+<form><label>Kelompok benih <select name="lot" onchange="this.form.submit()"><option value="">Semua kelompok</option>
+  {% for l in lots %}<option {{ 'selected' if l == pilih }}>{{ l }}</option>{% endfor %}</select></label></form>
+<div class="angka">{% for k, r in ringkas.items() %}<div><strong>{{ r.db|persen }}</strong>{{ KELOMPOK[k] }}: {{ r.t }}/{{ r.n }}<br><small>Perkiraan rentang: {{ r.selang[0]|persen }} – {{ r.selang[1]|persen }}</small></div>{% endfor %}</div>
+{% if ringkas.tanpa and ringkas.layak %}<p><b>Beda daya tumbuh, benih lolos dibanding belum dipilah: {{ '%+.1f'|format((ringkas.layak.db - ringkas.tanpa.db) * 100) }} poin persen.</b>
+Kalau rentang keduanya masih beririsan, tambah benih atau ulangi dulu sebelum menyimpulkan.</p>{% endif %}
+<div class="gulir"><table><tr><th>Tanggal</th><th>Kelompok benih</th><th>Jenis</th><th>Disemai</th><th>Tumbuh</th><th>Hari</th><th>Media</th><th></th></tr>
+{% for r in baris %}<tr><td>{{ r.tanggal }}</td><td>{{ r.lot }}</td><td>{{ KELOMPOK[r.kelompok] }}</td><td>{{ r.ditanam }}</td><td>{{ r.tumbuh }}</td><td>{{ r.hari }}</td><td>{{ r.media }}</td>
+<td><form method="post" action="{{ url_for('hapus_tumbuh', i=r.id) }}" onsubmit="return confirm('Hapus?')"><button>Hapus</button></form></td></tr>{% endfor %}
+</table></div>
+{% endif %}
+<h2>Hitung kerugian kalau benih tidak tumbuh</h2>
+<form class="kartu" method="get">
+  <input type="hidden" name="lot" value="{{ pilih }}">
+  <label>Luas lahan (ha) <input type="number" step="any" min="0" name="luas" value="{{ isi.luas }}" required></label>
+  <label>Kebutuhan benih (kg/ha) <input type="number" step="any" min="0" name="kg" value="{{ isi.kg }}" required></label>
+  <label>Harga benih (Rp/kg) <input type="number" step="any" min="0" name="harga" value="{{ isi.harga }}" required></label>
+  <label>Persen tumbuh kalau tidak dipilah <input type="number" step="any" min="0" max="100" name="db_tanpa" required
+    value="{{ isi.db_tanpa or ('%.1f'|format(ringkas.tanpa.db * 100) if ringkas.tanpa else '') }}"></label>
+  <label>Persen tumbuh benih yang lolos <input type="number" step="any" min="0" max="100" name="db_layak" required
+    value="{{ isi.db_layak or ('%.1f'|format(ringkas.layak.db * 100) if ringkas.layak else '') }}"></label>
+  <button class="utama">Hitung kerugian</button>
+</form>
+{% if rugi %}<div class="angka">
+  <div><strong>{{ rugi.tanpa|rupiah }}</strong>Benih terbuang kalau tidak dipilah</div>
+  <div><strong>{{ rugi.layak|rupiah }}</strong>Benih terbuang kalau dipilah</div>
+  <div><strong>{{ rugi.selisih|rupiah }}</strong>Yang bisa dihemat</div>
+</div><p><small>Ini hanya harga benih yang ditanam. Benih yang disisihkan, tenaga, penyulaman, dan hasil panen belum dihitung.</small></p>{% endif %}
+{% endblock %}
